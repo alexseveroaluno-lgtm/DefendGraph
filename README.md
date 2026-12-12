@@ -186,6 +186,25 @@ Nesta versão, os testes e resultados avaliados restringem-se ao método **Full 
 Recomenda-se o uso do método **Full Global Baseline** no **Step 2.4**, exceto quando o objetivo for especificamente investigar os métodos de modularização e seus parâmetros.
 
 
+# Teste mínimo em linha de comando e testes automatizados
+
+Depois da instalação (ambiente virtual ativo), a partir da raiz do repositório:
+
+```bash
+bash experimentos/teste_minimo.sh
+```
+
+Executa os passos 1.1 a 3.1 com o alerta de força bruta SSH em cerca de 15 segundos e confere que o alerta foi anotado com os artefatos D3FEND Credential, Log, Password e UserAccount e que a base passou na checagem de consistência do Pellet. Termina com `RESULTADO: teste mínimo aprovado.`
+
+Testes automatizados (pytest), em poucos segundos:
+
+```bash
+python3 -m pip install pytest
+python3 -m pytest -q tests
+```
+
+Cobrem a ingestão dos dois alertas de exemplo, a anotação semântica com a D3FEND (passos 1.1 a 2.2) e o conferidor das reivindicações. O workflow `.github/workflows/ci.yml` executa, a cada *push*, os testes, o teste mínimo e as duas reivindicações.
+
 # Experimentos reprodutíveis (linha de comando)
 
 Os scripts em `experimentos/` executam o pipeline completo sem a interface, chamando as mesmas funções dos Stages 1 a 4, na mesma ordem (Step 2.4 com o método **Full Global Baseline**), e conferem o *Defensive Advisory* gerado contra os valores esperados. Os arquivos de cada passo ficam em `resultados/reivindicacaoN/`.

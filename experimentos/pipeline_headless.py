@@ -4,7 +4,10 @@ chamando as mesmas funções, na mesma ordem dos Stages 1 a 4 da interface
 (Step 2.4 com o método Full Global Baseline, o avaliado no artigo).
 
 Uso (a partir da raiz do repositório):
-    python3 experimentos/pipeline_headless.py "<alerta.json>" <pasta_de_saida>
+    python3 experimentos/pipeline_headless.py "<alerta.json>" <pasta_de_saida> [ultimo_passo]
+
+ultimo_passo (opcional, padrão 4.3) permite parar antes do fim; o teste mínimo
+usa 3.1 (até a checagem de consistência com o Pellet), que leva segundos.
 
 O pipeline grava os arquivos intermediários na pasta state/ (como a interface).
 Para que duas reivindicações disparadas ao mesmo tempo não apaguem os arquivos
@@ -42,19 +45,19 @@ def template(stage: str, step: str) -> Path:
     return Path(PIPELINE[stage]["steps"][step]["template"])
 
 
-def run(alert_path: Path, out_dir: Path) -> None:
+def run(alert_path: Path, out_dir: Path, ultimo_passo: str = "4.3") -> None:
     os.chdir(ROOT)
     lock = open(ROOT / "experimentos" / ".pipeline.lock", "w")
     print("Aguardando a vez de executar (lock do pipeline)...", flush=True)
     fcntl.flock(lock, fcntl.LOCK_EX)
     try:
-        _run_locked(alert_path, out_dir)
+        _run_locked(alert_path, out_dir, ultimo_passo)
     finally:
         fcntl.flock(lock, fcntl.LOCK_UN)
         lock.close()
 
 
-def _run_locked(alert_path: Path, out_dir: Path) -> None:
+def _run_locked(alert_path: Path, out_dir: Path, ultimo_passo: str) -> None:
     shutil.rmtree("state", ignore_errors=True)
     Path("state").mkdir()
 
@@ -83,7 +86,9 @@ def _run_locked(alert_path: Path, out_dir: Path) -> None:
         print(f"[{'OK' if ok else 'FALHA'}] {name} ({time.time() - start:.1f} s)", flush=True)
         if not ok:
             sys.exit(f"Falha no passo {name}.")
-    print(f"Pipeline completo em {time.time() - total:.0f} s.")
+        if name.split()[0] == ultimo_passo:
+            break
+    print(f"Pipeline executado até o passo {ultimo_passo} em {time.time() - total:.0f} s.")
 
     shutil.rmtree(out_dir, ignore_errors=True)
     shutil.copytree("state", out_dir)
@@ -91,6 +96,6 @@ def _run_locked(alert_path: Path, out_dir: Path) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
+    run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), *sys.argv[3:])
