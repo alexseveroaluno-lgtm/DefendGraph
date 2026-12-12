@@ -82,7 +82,7 @@ Para verificar se o Java já está disponível, execute:
 java -version
 ```
 
-Caso o comando java não seja reconhecido, instale uma distribuição Java.
+Caso o comando java não seja reconhecido, instale uma distribuição Java. Os experimentos foram verificados com OpenJDK 21 (no Ubuntu: `sudo apt install openjdk-21-jre-headless`). 
 
 A instalação de um JDK já inclui a JVM necessária para a execução do reasoner. Se o Java estiver instalado, mas o comando java não for encontrado, verifique se o diretório do Java está configurado na variável de ambiente PATH.
 
@@ -96,8 +96,10 @@ cd DefendGraph
 ### 2. Crie e ative um ambiente virtual
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 ```
+
+No Ubuntu, se o comando falhar, instale o módulo com `sudo apt install python3-venv`.
 
 - **Linux/macOS:**
   ```bash
@@ -188,7 +190,7 @@ Recomenda-se o uso do método **Full Global Baseline** no **Step 2.4**, exceto q
 
 Os scripts em `experimentos/` executam o pipeline completo sem a interface, chamando as mesmas funções dos Stages 1 a 4, na mesma ordem (Step 2.4 com o método **Full Global Baseline**), e conferem o *Defensive Advisory* gerado contra os valores esperados. Os arquivos de cada passo ficam em `resultados/reivindicacaoN/`.
 
-Pré-requisitos: as etapas de instalação acima (Java, ambiente virtual ativo e dependências instaladas). Execute a partir da raiz do repositório.
+Pré-requisitos: as etapas de instalação acima (Java, ambiente virtual ativo e dependências instaladas). Execute a partir da raiz do repositório. As duas reivindicações podem ser disparadas em sequência ou ao mesmo tempo: o pipeline usa a pasta `state/` e, por isso, um lock faz as execuções simultâneas rodarem uma de cada vez.
 
 ## Reivindicação 1: alerta de força bruta SSH gera recomendações MITRE D3FEND
 

@@ -4,9 +4,16 @@ chamando as mesmas funções, na mesma ordem dos Stages 1 a 4 da interface
 (Step 2.4 com o método Full Global Baseline, o avaliado no artigo).
 
 Uso (a partir da raiz do repositório):
-    python experimentos/pipeline_headless.py "<alerta.json>" <pasta_de_saida>
+    python3 experimentos/pipeline_headless.py "<alerta.json>" <pasta_de_saida>
+
+O pipeline grava os arquivos intermediários na pasta state/ (como a interface).
+Para que duas reivindicações disparadas ao mesmo tempo não apaguem os arquivos
+uma da outra, cada execução obtém um lock exclusivo (experimentos/.pipeline.lock)
+e as execuções simultâneas rodam uma de cada vez.
 """
+import fcntl
 import json
+import os
 import shutil
 import sys
 import time
@@ -36,6 +43,18 @@ def template(stage: str, step: str) -> Path:
 
 
 def run(alert_path: Path, out_dir: Path) -> None:
+    os.chdir(ROOT)
+    lock = open(ROOT / "experimentos" / ".pipeline.lock", "w")
+    print("Aguardando a vez de executar (lock do pipeline)...", flush=True)
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    try:
+        _run_locked(alert_path, out_dir)
+    finally:
+        fcntl.flock(lock, fcntl.LOCK_UN)
+        lock.close()
+
+
+def _run_locked(alert_path: Path, out_dir: Path) -> None:
     shutil.rmtree("state", ignore_errors=True)
     Path("state").mkdir()
 
@@ -74,4 +93,4 @@ def run(alert_path: Path, out_dir: Path) -> None:
 if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
-    run(Path(sys.argv[1]), Path(sys.argv[2]))
+    run(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())

@@ -5,5 +5,5 @@
 #   bash experimentos/reivindicacao1.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
-python experimentos/pipeline_headless.py "data/samples wazuh alerts/alert_wazuh_example.json" resultados/reivindicacao1
-python experimentos/conferir_advisory.py resultados/reivindicacao1/tag_4_2_defensive_advisory.md experimentos/esperado_ssh_bruteforce.json
+python3 experimentos/pipeline_headless.py "data/samples wazuh alerts/alert_wazuh_example.json" resultados/reivindicacao1
+python3 experimentos/conferir_advisory.py resultados/reivindicacao1/tag_4_2_defensive_advisory.md experimentos/esperado_ssh_bruteforce.json

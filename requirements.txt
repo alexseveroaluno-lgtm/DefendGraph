@@ -1,6 +1,6 @@
 owlready2==0.48
-owlrl
-rdflib
-streamlit
-streamlit-mermaid
-streamlit-cytoscape
+owlrl==7.6.2
+rdflib==7.6.0
+streamlit==1.68.0
+streamlit-mermaid==0.2.0
+streamlit-cytoscape==0.2.1
