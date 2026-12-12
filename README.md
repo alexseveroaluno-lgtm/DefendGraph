@@ -184,6 +184,30 @@ Nesta versão, os testes e resultados avaliados restringem-se ao método **Full 
 Recomenda-se o uso do método **Full Global Baseline** no **Step 2.4**, exceto quando o objetivo for especificamente investigar os métodos de modularização e seus parâmetros.
 
 
+# Experimentos reprodutíveis (linha de comando)
+
+Os scripts em `experimentos/` executam o pipeline completo sem a interface, chamando as mesmas funções dos Stages 1 a 4, na mesma ordem (Step 2.4 com o método **Full Global Baseline**), e conferem o *Defensive Advisory* gerado contra os valores esperados. Os arquivos de cada passo ficam em `resultados/reivindicacaoN/`.
+
+Pré-requisitos: as etapas de instalação acima (Java, ambiente virtual ativo e dependências instaladas). Execute a partir da raiz do repositório.
+
+## Reivindicação 1: alerta de força bruta SSH gera recomendações MITRE D3FEND
+
+```bash
+bash experimentos/reivindicacao1.sh
+```
+
+Resultado esperado (`experimentos/esperado_ssh_bruteforce.json`): alerta `sshd`, ATT&CK T1110.001; 4 artefatos D3FEND (Credential, Log, Password, UserAccount); 8 técnicas ATT&CK relacionadas; 5 contramedidas de detecção (D3-AEM, D3-CCSA, D3-DAM, D3-LAM, D3-OPM) e 7 de *hardening* (D3-AA, D3-CDP, D3-CH, D3-CRO, D3-PR, D3-SPP, D3-TB). O script termina com `RESULTADO: reivindicação reproduzida.`
+
+## Reivindicação 2: alerta de injeção de SQL gera recomendações MITRE D3FEND
+
+```bash
+bash experimentos/reivindicacao2.sh
+```
+
+Resultado esperado (`experimentos/esperado_sql_injection.json`): alerta `web-accesslog`, ATT&CK T1190; 3 artefatos D3FEND (Database, DatabaseQuery, EmbeddedDatabaseApplication); 1 técnica relacionada (T1190); 1 contramedida de detecção (D3-DQSA); nenhuma de *hardening*. O script termina com `RESULTADO: reivindicação reproduzida.`
+
+Tempo: cerca de 3 a 5 minutos por reivindicação, conforme o hardware; a maior parte é a materialização OWL-RL (Step 3.2).
+
 ## License
 
 Este projeto está licenciado sob a licença MIT. Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.

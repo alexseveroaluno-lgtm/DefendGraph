@@ -1,0 +1,8 @@
+{
+  "decoder": "web-accesslog",
+  "attack_wazuh": "T1190",
+  "artefatos_d3fend": ["Database", "DatabaseQuery", "EmbeddedDatabaseApplication"],
+  "tecnicas_attack": ["T1190"],
+  "deteccao": ["D3-DQSA"],
+  "hardening": []
+}

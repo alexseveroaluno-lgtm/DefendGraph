@@ -1,0 +1,8 @@
+{
+  "decoder": "sshd",
+  "attack_wazuh": "T1110.001",
+  "artefatos_d3fend": ["Credential", "Log", "Password", "UserAccount"],
+  "tecnicas_attack": ["T1003", "T1078", "T1098", "T1110", "T1136", "T1531", "T1552", "T1606"],
+  "deteccao": ["D3-AEM", "D3-CCSA", "D3-DAM", "D3-LAM", "D3-OPM"],
+  "hardening": ["D3-AA", "D3-CDP", "D3-CH", "D3-CRO", "D3-PR", "D3-SPP", "D3-TB"]
+}
